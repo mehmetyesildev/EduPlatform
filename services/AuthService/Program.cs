@@ -1,30 +1,52 @@
+using AuthService.Core.Entities;
 using AuthService.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Veritabanı Bağlantısı (PostgreSQL Ayarımız)
+// VERİTABANI KONFİGÜRASYONU
+// PostgreSQL veritabanını Dependency Injection konteynerine kaydediyoruz.
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// 2. Controller Desteği 
+//IDENTITY (KİMLİK YÖNETİMİ) KURULUMU
+// Kullanıcı ve Rol yönetimini Identity'ye devrediyoruz.
+builder.Services.AddIdentity<User, IdentityRole>(options => {
+    //Kolay test edilebilmesi için şifre karmaşıklık kurallarını esnetiyoruz.
+    options.Password.RequireDigit = false; 
+    options.Password.RequiredLength = 6;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireLowercase = false;
+})
+.AddEntityFrameworkStores<AppDbContext>() // Verileri AppDbContext üzerinden PostgreSQL'e yazar.
+.AddDefaultTokenProviders();
+
+// API denetleyicilerini (Controllers) sisteme dahil ediyoruz.
 builder.Services.AddControllers();
 
-// 3. Swagger API Dökümantasyonu 
+// Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// 4. Geliştirme Ortamı Ayarları (Swagger'ı göster)
+
+// Geliştirme ortamında Swagger arayüzünü aktif ediyoruz.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-// app.UseHttpsRedirection(); // Docker'da port karmaşası yapmaması için şimdilik kapalı tutmak best-practice'tir.
+// Kimlik Doğrulama ve Yetkilendirme  middleware'lerini aktif ediyoruz.
+// Sıralama önemlidir: Önce Authentication, sonra Authorization çalışmalıdır.
+app.UseAuthentication(); 
+app.UseAuthorization();
 
-app.MapControllers(); // Controller rotalarını aktif et
+// Controller rotalarını (API endpoint'lerini) haritalıyoruz.
+app.MapControllers();
 
-app.Run(); // Uygulamayı ayağa kaldır
+// Uygulamayı başlatıyoruz.
+app.Run();

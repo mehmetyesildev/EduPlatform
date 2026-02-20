@@ -1,26 +1,24 @@
 using AuthService.Core.Entities;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace AuthService.Infrastructure.Persistence;
 
-public class AppDbContext : DbContext
+
+// Entity Framework Core ve Identity altyapısını birleştiren veritabanı bağlam sınıfı.
+// Bu sınıf sayesinde User tablosu ve Identity'nin güvenlik tabloları yönetilir.
+public class AppDbContext : IdentityDbContext<User>
 {
-    // IoC Container'dan (Dependency Injection) ayarları almak için constructor
+    // Constructor üzerinden DbContext ayarlarını (PostgreSQL) alıyoruz.
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
     }
 
-    // Veritabanındaki tablomuz
-    public DbSet<User> Users { get; set; }
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    /// Veritabanı tabloları oluşturulurken çalışan konfigürasyon metodu.
+     protected override void OnModelCreating(ModelBuilder builder)
     {
-        base.OnModelCreating(modelBuilder);
-        
-        // İş kuralları (Business Rules) veritabanı seviyesinde de korunmalı:
-        // Aynı kullanıcı adıyla birden fazla kayıt oluşturulmasını engelliyoruz.
-        modelBuilder.Entity<User>()
-            .HasIndex(u => u.Username)
-            .IsUnique();
+        // Identity'nin iç tablo şemalarının (AspNetUsers, AspNetRoles vb.) 
+        // doğru şekilde oluşması için base metodun çağrılması zorunludur.
+        base.OnModelCreating(builder);
     }
 }

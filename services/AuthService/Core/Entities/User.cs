@@ -1,21 +1,16 @@
-using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Identity;
 
 namespace AuthService.Core.Entities;
 
-public class User
+// ASP.NET Core IdentityUser sınıfından miras alan özel kullanıcı sınıfımız.
+// Standart kimlik bilgilerine (Username, PasswordHash vb.) ek olarak platforma özel alanlar içerir.
+public class User : IdentityUser
 {
-    [Key] // Birincil anahtar
-    public int Id { get; set; }
+  
+    // Kullanıcının platformdaki yetki seviyesi (Öğretmen/Öğrenci).
+    public UserRole Role { get; set; } = UserRole.Student;
 
-    [Required, MaxLength(50)]
-    public string Username { get; set; } = string.Empty;
 
-    [Required] // Şifre boş geçilemez ve hashlenmiş olarak tutulur
-    public string PasswordHash { get; set; } = string.Empty;
-
-    // Enum kullanarak tip güvenliği sağlıyoruz
-    public UserRole Role { get; set; }
-
-    // Kayıt tarihini UTC formatında tutmak global standarttır
+    // Kullanıcının kayıt olduğu tarih ve saat bilgisi (UTC formatında).
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

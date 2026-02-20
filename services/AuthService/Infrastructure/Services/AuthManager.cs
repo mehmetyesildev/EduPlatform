@@ -8,13 +8,15 @@ namespace AuthService.Services
 {
     public class AuthManager : IAuthService
     {
+        private readonly ITokenService _tokenService;
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
 
-        public AuthManager(UserManager<User> userManager, SignInManager<User> signInManager)
+        public AuthManager(UserManager<User> userManager, SignInManager<User> signInManager,ITokenService tokenService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _tokenService=tokenService;
         }
 
         public async Task<bool> RegisterAsync(RegisterDto registerDto)
@@ -48,8 +50,8 @@ namespace AuthService.Services
             
             if (result.Succeeded)
             {
-                // TODO: Bir sonraki adımda buraya gerçek JWT Token üretimi eklenecek.
-                return "placeholder-token"; 
+               var roles = await _userManager.GetRolesAsync(user);
+               return _tokenService.GenerateToken(user, roles);
             }
             return null;
         }

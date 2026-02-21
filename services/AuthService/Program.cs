@@ -3,24 +3,37 @@ using AuthService.Core.Entities;
 using AuthService.Core.Interfaces;
 using AuthService.Infrastructure.Persistence;
 using AuthService.Infrastructure.Services;
+using AuthService.Middlewares;
 using AuthService.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Serilog;
+
+// Serilog: Hata ve trafik takibi için dosya tabanlı loglama (Rolling system)
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .WriteTo.Console()
+    .WriteTo.File("Logs/auth-service-log-.txt", 
+        rollingInterval: RollingInterval.Day,
+        outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
+    .CreateLogger();
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Veritabanı ve Bağımlılık Enjeksiyonu (DI)
+// .NET'in default loglayıcısını Serilog'a yönlendiriyoruz
+builder.Host.UseSerilog();
+
+// Veritabanı ve servis kayıtları (DI)
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<ITokenService, TokenManager>();
 builder.Services.AddScoped<IAuthService, AuthManager>();
 
-// 2. Identity Altyapısı
+// Identity: Kullanıcı yönetimi ve test kolaylığı için esnetilmiş şifre kuralları
 builder.Services.AddIdentity<User, IdentityRole>(options => {
-    // Mülakat testlerini hızlandırmak için şifre karmaşıklık kuralları esnetildi
     options.User.RequireUniqueEmail = true;
     options.Password.RequireDigit = false; 
     options.Password.RequiredLength = 6;
@@ -31,7 +44,7 @@ builder.Services.AddIdentity<User, IdentityRole>(options => {
 .AddEntityFrameworkStores<AppDbContext>()
 .AddDefaultTokenProviders();
 
-// 3. JWT Doğrulama (Stateless Authentication)
+// JWT: Stateless yetkilendirme ve bilet doğrulama ayarları
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -39,7 +52,6 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
-    // Zero-Trust kuralı: Sadece kendi sistemimizden gelen biletler kabul edilir
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuer = true,
@@ -55,11 +67,10 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
-// 4. Swagger & Güvenlik Kilidi Entegrasyonu
+// Swagger: UI üzerinden JWT Bearer desteği (Kilit ikonu)
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new() { Title = "AkinRobotics EduPlatform Auth API", Version = "v1" });
-
     c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -69,17 +80,12 @@ builder.Services.AddSwaggerGen(c =>
         In = Microsoft.OpenApi.Models.ParameterLocation.Header,
         Description = "Bearer {token} formatında giriş yapınız."
     });
-
     c.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
     {
         {
             new Microsoft.OpenApi.Models.OpenApiSecurityScheme
             {
-                Reference = new Microsoft.OpenApi.Models.OpenApiReference
-                {
-                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
+                Reference = new Microsoft.OpenApi.Models.OpenApiReference { Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme, Id = "Bearer" }
             },
             Array.Empty<string>()
         }
@@ -88,8 +94,11 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// Veritabanı rollerini tohumla (Yoksa ekler, varsa geçer)
+// Başlangıçta rolleri (Teacher/Student) veritabanına basıyoruz
 await app.SeedDatabaseAsync();
+
+// Log Middleware: Tüm trafik kaydı için en tepede olmalı
+app.UseMiddleware<RequestLoggingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
@@ -97,7 +106,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-// Middleware sıralaması kritiktir: Önce kimlik doğrulanır (AuthN), sonra yetkiye bakılır (AuthZ)
 app.UseAuthentication(); 
 app.UseAuthorization();
 

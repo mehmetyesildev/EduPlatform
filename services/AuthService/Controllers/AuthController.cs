@@ -1,5 +1,8 @@
+using System.Security.Claims;
 using AuthService.Core.DTOs;
+using AuthService.Core.DTOs.Auth;
 using AuthService.Core.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AuthService.Controllers;
@@ -26,5 +29,23 @@ public class AuthController : ControllerBase
         var token = await _authService.LoginAsync(dto);
         return token != null ? Ok(new { Token = token }) 
                              : Unauthorized(new { Message = "Hatalı giriş." });
+    }
+
+    [Authorize] // Sadece geçerli bir JWT Token'a sahip kullanıcılar erişebilir
+    [HttpPost("change-password")]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto dto)
+    {
+        // JWT Token içerisine gömdüğümüz kullanıcı ID'sini (Subject/NameIdentifier) güvenli şekilde çekiyoruz
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        
+        if (string.IsNullOrEmpty(userId)) 
+            return Unauthorized(new { Message = "Geçersiz token veya oturum." });
+
+        var result = await _authService.ChangePasswordAsync(userId, dto);
+        
+        if (!result) 
+            return BadRequest(new { Message = "Şifre değiştirme başarısız. Mevcut şifrenizin doğruluğundan emin olun." });
+
+        return Ok(new { Message = "Şifreniz başarıyla güncellenmiştir." });
     }
 }

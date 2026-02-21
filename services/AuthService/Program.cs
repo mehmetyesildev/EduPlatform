@@ -11,18 +11,16 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// VERİTABANI KONFİGÜRASYONU
-// PostgreSQL veritabanını Dependency Injection konteynerine kaydediyoruz.
+// 1. Veritabanı ve Bağımlılık Enjeksiyonu (DI)
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-// İş mantığı servislerimizi .NET'in hizmet havuzuna ekliyoruz.
-builder.Services.AddScoped<ITokenService, TokenManager>();
-builder.Services.AddScoped<IAuthService,AuthManager>();
 
-//IDENTITY (KİMLİK YÖNETİMİ) KURULUMU
-// Kullanıcı ve Rol yönetimini Identity'ye devrediyoruz.
+builder.Services.AddScoped<ITokenService, TokenManager>();
+builder.Services.AddScoped<IAuthService, AuthManager>();
+
+// 2. Identity Altyapısı
 builder.Services.AddIdentity<User, IdentityRole>(options => {
-    //Kolay test edilebilmesi için şifre karmaşıklık kurallarını esnetiyoruz.
+    // Mülakat testlerini hızlandırmak için şifre karmaşıklık kuralları esnetildi
     options.User.RequireUniqueEmail = true;
     options.Password.RequireDigit = false; 
     options.Password.RequiredLength = 6;
@@ -30,9 +28,10 @@ builder.Services.AddIdentity<User, IdentityRole>(options => {
     options.Password.RequireUppercase = false;
     options.Password.RequireLowercase = false;
 })
-.AddEntityFrameworkStores<AppDbContext>() // Verileri AppDbContext üzerinden PostgreSQL'e yazar.
+.AddEntityFrameworkStores<AppDbContext>()
 .AddDefaultTokenProviders();
-// 2. JWT KİMLİK DOĞRULAMA AYARLARI
+
+// 3. JWT Doğrulama (Stateless Authentication)
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -40,6 +39,7 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
+    // Zero-Trust kuralı: Sadece kendi sistemimizden gelen biletler kabul edilir
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuer = true,
@@ -52,30 +52,55 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-// API denetleyicilerini (Controllers) sisteme dahil ediyoruz.
 builder.Services.AddControllers();
-
-// Swagger
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+// 4. Swagger & Güvenlik Kilidi Entegrasyonu
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new() { Title = "AkinRobotics EduPlatform Auth API", Version = "v1" });
+
+    c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+        Description = "Bearer {token} formatında giriş yapınız."
+    });
+
+    c.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+    {
+        {
+            new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+            {
+                Reference = new Microsoft.OpenApi.Models.OpenApiReference
+                {
+                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
 
 var app = builder.Build();
 
+// Veritabanı rollerini tohumla (Yoksa ekler, varsa geçer)
+await app.SeedDatabaseAsync();
 
-// Geliştirme ortamında Swagger arayüzünü aktif ediyoruz.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-// Kimlik Doğrulama ve Yetkilendirme  middleware'lerini aktif ediyoruz.
-// Sıralama önemlidir: Önce Authentication, sonra Authorization çalışmalıdır.
+// Middleware sıralaması kritiktir: Önce kimlik doğrulanır (AuthN), sonra yetkiye bakılır (AuthZ)
 app.UseAuthentication(); 
 app.UseAuthorization();
 
-// Controller rotalarını (API endpoint'lerini) haritalıyoruz.
 app.MapControllers();
 
-// Uygulamayı başlatıyoruz.
 app.Run();

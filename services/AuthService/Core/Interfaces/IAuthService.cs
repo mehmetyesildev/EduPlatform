@@ -1,6 +1,8 @@
 using AuthService.Core.DTOs;
+using AuthService.Core.DTOs.Auth;
 
 namespace AuthService.Core.Interfaces;
+
 // Kimlik doğrulama ve kullanıcı yönetimi için servis sözleşmesi (Contract).
 public interface IAuthService
 {
@@ -10,6 +12,6 @@ public interface IAuthService
     // Giriş yapma ve JWT Token alma
     Task<string?> LoginAsync(LoginDto loginDto);
 
-    // Şifre değiştirme 
-    Task<bool> ChangePasswordAsync(string userId, string currentPassword, string newPassword);
+    // Şifre değiştirme (DTO üzerinden güvenli ve temiz veri aktarımı)
+    Task<bool> ChangePasswordAsync(string userId, ChangePasswordDto dto);
 }

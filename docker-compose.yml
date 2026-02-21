@@ -4,6 +4,8 @@ services:
   # Veritabanları (Persistent Data - Veri Kaybını Önler)
   postgres-db:
     image: postgres:15
+    ports:
+      - "5432:5432" #  Host makinenin 5432'sini, Container'ın 5432'sine bağlar.
     environment:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: password123

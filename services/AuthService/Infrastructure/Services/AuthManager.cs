@@ -1,5 +1,6 @@
 
 using AuthService.Core.DTOs;
+using AuthService.Core.DTOs.Auth;
 using AuthService.Core.Entities;
 using AuthService.Core.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -56,13 +57,16 @@ namespace AuthService.Services
             return null;
         }
 
-        public async Task<bool> ChangePasswordAsync(string userId, string currentPassword, string newPassword)
+        public async Task<bool> ChangePasswordAsync(string userId, ChangePasswordDto dto)
         {
-            // Kullanıcı şifre değiştirme işlemi.
+            // Veritabanından kullanıcıyı doğrula
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null) return false;
 
-            var result = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+            // Identity'nin güvenli metodunu kullanarak şifre değişimi
+            var result = await _userManager.ChangePasswordAsync(user, dto.CurrentPassword, dto.NewPassword);
+            
+            // İşlem başarılıysa true, eski şifre yanlış false dön
             return result.Succeeded;
         }
     }

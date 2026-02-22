@@ -482,5 +482,22 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
-i n f r a s t r u c t u r e / d o c k e r / p o s t g r e s _ d a t a /  
+i n f r a s t r u c t u r e / d o c k e r / p o s t g r e s _ d a t a / 
  
+ 
+# CourseService (Node.js) Ignore List
+services/CourseService/node_modules/
+services/CourseService/.env
+services/CourseService/Logs/
+
+# Veritabanı Fiziksel Dosyaları (DOCKER)
+infrastructure/docker/postgres_data/
+infrastructure/docker/mongo_data/
+
+# Node.js
+node_modules/
+.env
+
+# .NET / C#
+bin/
+obj/

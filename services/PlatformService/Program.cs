@@ -19,9 +19,9 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("GatewayCors", policy =>
     {
-        policy.AllowAnyOrigin()
-              .AllowAnyMethod()
-              .AllowAnyHeader();
+        policy.WithOrigins("http://localhost", "http://localhost:3000", "http://127.0.0.1")
+        .AllowAnyMethod()
+        .AllowAnyHeader();
     });
 });
 

@@ -30,7 +30,7 @@ services:
       - edu-network
     restart: always
     healthcheck: 
-      # SENIOR DOKUNUŞU: --authenticationDatabase admin eklendi
+      # authenticationDatabase admin eklendi
       test: ["CMD", "mongosh", "-u", "${MONGO_INITDB_ROOT_USERNAME}", "-p", "${MONGO_INITDB_ROOT_PASSWORD}", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping')"]
       interval: 10s       
       timeout: 10s        
@@ -76,6 +76,14 @@ services:
       - edu-network
     restart: on-failure
 
+  # React (Frontend) Servisi
+  client:
+    build:
+      context: ./client
+    networks:
+      - edu-network
+    restart: always
+
   nginx:
     image: nginx:alpine
     ports:
@@ -84,6 +92,7 @@ services:
       - ./infrastructure/nginx/default.conf:/etc/nginx/conf.d/default.conf
     depends_on:
       - platform-service
+      - client   # Ana proxy açılmadan önce arayüzün hazır olmasını bekliyoruz
     networks:
       - edu-network
     restart: always

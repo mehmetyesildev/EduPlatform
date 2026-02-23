@@ -103,10 +103,6 @@ export const deleteCourse = async (req, res) => {
   return res.status(200).json({ message: 'Kurs ve içerikleri silindi.' });
 };
 
-// ==========================================================
-// YENİ EKLENEN 3 KRİTİK İŞLEM (MÜLAKAT İSTERLERİ)
-// ==========================================================
-
 // 1. Kurs Detayları (Video Sayısı ile birlikte)
 export const getCourseDetails = async (req, res) => {
   const { courseId } = req.params;

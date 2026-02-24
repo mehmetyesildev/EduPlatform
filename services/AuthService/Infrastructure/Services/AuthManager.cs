@@ -41,19 +41,31 @@ namespace AuthService.Services
             return false;
         }
 
-        public async Task<string?> LoginAsync(LoginDto loginDto)
+       public async Task<string?> LoginAsync(LoginDto loginDto)
         {
-            // Kullanıcıyı bul ve şifreyi doğrula.
-            var user = await _userManager.FindByEmailAsync(loginDto.Email);
+            User? user = null;
+
+            // Giriş yöntemine göre (Email veya Username) kullanıcıyı buluyoruz
+            if (loginDto.Identifier.Contains("@"))
+            {
+                user = await _userManager.FindByEmailAsync(loginDto.Identifier);
+            }
+            else
+            {
+                user = await _userManager.FindByNameAsync(loginDto.Identifier);
+            }
+
             if (user == null) return null;
 
+            // Identity şifre doğrulama mekanizması
             var result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
             
             if (result.Succeeded)
             {
-               var roles = await _userManager.GetRolesAsync(user);
-               return _tokenService.GenerateToken(user, roles);
+                var roles = await _userManager.GetRolesAsync(user);
+                return _tokenService.GenerateToken(user, roles);
             }
+
             return null;
         }
 

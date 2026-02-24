@@ -22,12 +22,22 @@ export default function Register() {
 
         setLoading(true);
         try {
-            // SENIOR DOKUNUŞU: Backend'i çökertmemek için confirmNewPassword'ü siliyoruz
             const { confirmNewPassword, ...apiData } = formData;
             await registerRequest(apiData);
             navigate('/login', { state: { message: 'Kayıt başarılı. Lütfen giriş yapın.' } });
         } catch (err) {
-            setError(err.response?.data?.message || 'Kayıt işlemi başarısız oldu. Bilgileri kontrol edin.');
+            // SENIOR DOKUNUŞU: C# Backend'den gelen her türlü hatayı yakalayan zırh
+            const data = err.response?.data;
+            if (typeof data === 'string') {
+                setError(data); // Backend direkt "Kullanıcı var" yazısı yolladıysa
+            } else if (data?.message) {
+                setError(data.message); // Backend { message: "Kullanıcı var" } yolladıysa
+            } else if (data?.errors) {
+                // Backend .NET Validation yolladıysa (Hataları birleştirip gösterir)
+                setError(Object.values(data.errors).flat().join(' '));
+            } else {
+                setError('Kayıt işlemi başarısız oldu. Bilgileri kontrol edin.');
+            }
         } finally {
             setLoading(false);
         }
@@ -37,6 +47,7 @@ export default function Register() {
         <div className="flex h-screen items-center justify-center bg-gray-50 py-10">
             <div className="w-full max-w-md p-8 bg-white shadow-md border border-gray-100 rounded-lg">
                 <h2 className="text-2xl font-bold text-slate-800 text-center mb-6">Yeni Hesap Oluştur</h2>
+                
                 {error && <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded">{error}</div>}
                 
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -67,6 +78,7 @@ export default function Register() {
                         {loading ? 'Kayıt Olunuyor...' : 'Kayıt Ol'}
                     </button>
                 </form>
+
                 <p className="mt-4 text-center text-sm text-gray-600">
                     Zaten bir hesabınız var mı? <Link to="/login" className="text-blue-600 hover:underline">Giriş Yap</Link>
                 </p>

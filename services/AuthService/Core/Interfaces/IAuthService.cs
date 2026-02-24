@@ -7,7 +7,7 @@ namespace AuthService.Core.Interfaces;
 public interface IAuthService
 {
     // Kullanıcı kayıt ve rol atama
-    Task<bool> RegisterAsync(RegisterDto registerDto);
+    Task<(bool IsSuccess, string[] Errors)> RegisterAsync(RegisterDto registerDto);
 
     // Giriş yapma ve JWT Token alma
     Task<string?> LoginAsync(LoginDto loginDto);

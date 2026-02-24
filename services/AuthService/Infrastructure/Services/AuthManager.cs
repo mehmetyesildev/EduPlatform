@@ -1,4 +1,3 @@
-
 using AuthService.Core.DTOs;
 using AuthService.Core.DTOs.Auth;
 using AuthService.Core.Entities;
@@ -13,14 +12,14 @@ namespace AuthService.Services
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
 
-        public AuthManager(UserManager<User> userManager, SignInManager<User> signInManager,ITokenService tokenService)
+        public AuthManager(UserManager<User> userManager, SignInManager<User> signInManager, ITokenService tokenService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
-            _tokenService=tokenService;
+            _tokenService = tokenService;
         }
 
-        public async Task<bool> RegisterAsync(RegisterDto registerDto)
+        public async Task<(bool IsSuccess, string[] Errors)> RegisterAsync(RegisterDto registerDto)
         {
             var user = new User 
             { 
@@ -29,23 +28,26 @@ namespace AuthService.Services
                 CreatedAt = DateTime.UtcNow 
             };
 
-            // Kullanıcı kaydı ve şifre hashleme Identity tarafından yönetilir.
+            // Identity konfigürasyonundaki kurallara göre (şifre zorunlulukları vb.) kaydı dener
             var result = await _userManager.CreateAsync(user, registerDto.Password);
             
             if (result.Succeeded)
             {
-                // Kayıt sırasında belirtilen rolün (Öğretmen/Öğrenci) atanması.
+                // Varsayılan rol ataması
                 await _userManager.AddToRoleAsync(user, registerDto.Role);
-                return true;
+                return (true, Array.Empty<string>());
             }
-            return false;
+            
+            // Başarısızsa validation hatalarını toplayıp UI'a iletilmek üzere geri dön
+            var errors = result.Errors.Select(e => e.Description).ToArray();
+            return (false, errors);
         }
 
-       public async Task<string?> LoginAsync(LoginDto loginDto)
+        public async Task<string?> LoginAsync(LoginDto loginDto)
         {
             User? user = null;
 
-            // Giriş yöntemine göre (Email veya Username) kullanıcıyı buluyoruz
+            // Gelen verinin email mi yoksa kullanıcı adı mı olduğunu ayrıştır
             if (loginDto.Identifier.Contains("@"))
             {
                 user = await _userManager.FindByEmailAsync(loginDto.Identifier);
@@ -57,7 +59,7 @@ namespace AuthService.Services
 
             if (user == null) return null;
 
-            // Identity şifre doğrulama mekanizması
+            // lockoutOnFailure parametresi false geçildi. İleride brute-force koruması için true yapılabilir.
             var result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
             
             if (result.Succeeded)
@@ -71,14 +73,11 @@ namespace AuthService.Services
 
         public async Task<bool> ChangePasswordAsync(string userId, ChangePasswordDto dto)
         {
-            // Veritabanından kullanıcıyı doğrula
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null) return false;
 
-            // Identity'nin güvenli metodunu kullanarak şifre değişimi
+            // Eski şifre kontrolü ve yeni şifre ataması Identity tarafından tek metotta hallediliyor
             var result = await _userManager.ChangePasswordAsync(user, dto.CurrentPassword, dto.NewPassword);
-            
-            // İşlem başarılıysa true, eski şifre yanlış false dön
             return result.Succeeded;
         }
     }

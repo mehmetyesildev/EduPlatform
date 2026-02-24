@@ -19,8 +19,14 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Register([FromBody] RegisterDto dto)
     {
         var result = await _authService.RegisterAsync(dto);
-        return result ? Ok(new { Message = "Kayıt başarılı." }) 
-                      : BadRequest(new { Message = "Kayıt işlemi başarısız." });
+        
+        if (result.IsSuccess)
+        {
+            return Ok(new { Message = "Kayıt başarılı." });
+        }
+
+        // Başarısızlık durumunda Identity hatalarını Frontend'in yakalayacağı formata (Errors) çevirerek dön
+        return BadRequest(new { Errors = result.Errors });
     }
 
     [HttpPost("login")]

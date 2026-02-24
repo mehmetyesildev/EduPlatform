@@ -7,25 +7,31 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
+    // Backend'den gelen karmaşık token verisini kendi kullanacağımız objeye çeviriyoruz
+    const mapUser = (decoded) => {
+        return {
+            id: decoded.sub || decoded.nameid,
+            // .NET'in uzun claim isimlerini eşleştiriyoruz
+            userName: decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || decoded.unique_name || "Kullanıcı",
+            role: decoded['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || decoded.role,
+            email: decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] || decoded.email
+        };
+    };
+
     useEffect(() => {
         const token = localStorage.getItem('token');
         if (token) {
             try {
                 const decoded = jwtDecode(token);
                 
-                // exp kontrolü ile token süresini doğrula
+                // Token süresi dolmuş mu?
                 if (decoded.exp * 1000 > Date.now()) {
-                    setUser({
-                        id: decoded.sub || decoded.nameid,
-                        // .NET Identity claim isimlerini standart field'lara eşle
-                        role: decoded['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || decoded.role,
-                        email: decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] || decoded.email
-                    });
+                    setUser(mapUser(decoded)); 
                 } else {
                     localStorage.removeItem('token');
                 }
             } catch (error) {
-                // Bozuk token durumunda storage temizliği
+                // Token bozuksa (manuel kurcalanmışsa) temizle
                 localStorage.removeItem('token');
             }
         }
@@ -36,13 +42,9 @@ export const AuthProvider = ({ children }) => {
         try {
             localStorage.setItem('token', token);
             const decoded = jwtDecode(token);
-            setUser({
-                id: decoded.sub || decoded.nameid,
-                role: decoded['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || decoded.role,
-                email: decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] || decoded.email
-            });
+            setUser(mapUser(decoded));
         } catch (error) {
-            console.error("Login hatası:", error);
+            console.error("Login parse hatası:", error);
             logout();
         }
     };
@@ -54,6 +56,7 @@ export const AuthProvider = ({ children }) => {
 
     return (
         <AuthContext.Provider value={{ user, login, logout, loading }}>
+            {/* Auth kontrolü bitmeden sayfayı render etmiyoruz (ekran titremesin diye) */}
             {!loading && children}
         </AuthContext.Provider>
     );

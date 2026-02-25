@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-// Gateway prefix'i ile base URL tanımı
+// Backend URL yapılandırması
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 export const axiosInstance = axios.create({
@@ -8,7 +8,7 @@ export const axiosInstance = axios.create({
     headers: { 'Content-Type': 'application/json' },
 });
 
-// Request: Her giden isteğe mevcut token'ı enjekte eder
+// İsteklere JWT ekleme
 axiosInstance.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('token');
@@ -18,14 +18,19 @@ axiosInstance.interceptors.request.use(
     (error) => Promise.reject(error)
 );
 
-// Response: Token süresi dolduğunda (401) otomatik logout tetikler
+// Oturum kontrolü ve 401 yönetimi
 axiosInstance.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401) {
+        // ZIRH: Eğer zaten login sayfasındaysak yönlendirme yapma (hata mesajı için)
+        const isLoginPage = window.location.pathname === '/login';
+
+        if (error.response?.status === 401 && !isLoginPage) {
             localStorage.removeItem('token');
+            localStorage.removeItem('user'); // Varsa kullanıcı verisini de temizle
             window.location.href = '/login'; 
         }
+        
         return Promise.reject(error);
     }
 );

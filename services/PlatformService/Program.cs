@@ -1,6 +1,11 @@
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+// Kestrel sunucu sınırlarını 500 MB'a çekiyoruz
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestBodySize = 524288000; // 500 MB (byte cinsinden)
+});
 
 // 1. Serilog Kurulumu (Fiziksel Dosyaya Loglama - Temiz İsimlendirme)
 Log.Logger = new LoggerConfiguration()

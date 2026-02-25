@@ -18,7 +18,7 @@ app.use(express.json());
 app.use(requestLogger); 
 
 // Gateway ve Docker için canlılık testi.
-app.get('/api/course/health', (req, res) => {
+app.get('/api/courses/health', (req, res) => {
   res.status(200).json({ status: 'OK', message: 'CourseService ayakta!' });
 });
 

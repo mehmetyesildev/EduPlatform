@@ -25,7 +25,8 @@ namespace AuthService.Services
             { 
                 UserName = registerDto.UserName, 
                 Email = registerDto.Email,
-                CreatedAt = DateTime.UtcNow 
+                CreatedAt = DateTime.UtcNow,
+                FullName=registerDto.FullName 
             };
 
             // Identity konfigürasyonundaki kurallara göre (şifre zorunlulukları vb.) kaydı dener

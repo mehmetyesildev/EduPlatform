@@ -8,4 +8,5 @@ public class User : IdentityUser
 {
     // Kullanıcının kayıt olduğu tarih ve saat bilgisi (UTC formatında).
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public string FullName { get; set; } = string.Empty;
 }

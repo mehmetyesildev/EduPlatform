@@ -21,5 +21,9 @@ namespace AuthService.Core.DTOs
         // Rol doğrulaması Controller/Service katmanında RoleConstants kullanılarak yapılacaktır.
         [Required(ErrorMessage = "Rol seçimi zorunludur.")]
         public string Role { get; set; } = string.Empty; 
+
+        [Required(ErrorMessage = "Ad ve Soyad zorunludur.")]
+        [StringLength(100, MinimumLength = 3, ErrorMessage = "Ad Soyad en az 3 karakter olmalıdır.")]
+        public string FullName { get; set; } = string.Empty;
     }
 }

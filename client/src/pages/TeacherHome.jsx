@@ -65,7 +65,6 @@ export default function TeacherHome() {
                                 </div>
                                 <p className="text-xs text-slate-500 mb-4 line-clamp-2">{course.Description || course.description}</p>
                                 
-                                {/* YENİ: Fiyat Gösterimi */}
                                 <div className="text-lg font-black text-blue-600 mb-4">
                                     {course.Price || course.price} TL
                                 </div>
@@ -85,18 +84,69 @@ export default function TeacherHome() {
                 )}
             </section>
 
-            {/* Kurs Düzenleme Modalı */}
+            {/* KURS DÜZENLEME MODALI (Etiketli/Labelli Hali) */}
             {isEditModalOpen && (
                 <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
                     <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl">
-                        <h3 className="text-lg font-bold mb-4">Kursu Düzenle</h3>
-                        <form onSubmit={handleUpdate} className="space-y-4">
-                            <input className="w-full p-3 border rounded focus:outline-blue-500" value={editForm.Title} onChange={e => setEditForm({...editForm, Title: e.target.value})} required />
-                            <textarea className="w-full p-3 border rounded focus:outline-blue-500" value={editForm.Description} onChange={e => setEditForm({...editForm, Description: e.target.value})} required />
-                            <input type="number" className="w-full p-3 border rounded focus:outline-blue-500" value={editForm.Price} onChange={e => setEditForm({...editForm, Price: e.target.value})} required />
-                            <div className="flex gap-2">
-                                <button type="button" onClick={() => setIsEditModalOpen(false)} className="flex-1 bg-slate-200 py-2 rounded font-bold hover:bg-slate-300">İPTAL</button>
-                                <button type="submit" className="flex-1 bg-blue-600 text-white py-2 rounded font-bold hover:bg-blue-700">KAYDET</button>
+                        <h3 className="text-xl font-black text-slate-800 mb-6 border-b pb-3">Kursu Düzenle</h3>
+                        
+                        <form onSubmit={handleUpdate} className="space-y-5">
+                            {/* 1. BAŞLIK */}
+                            <div>
+                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
+                                    Kurs Başlığı
+                                </label>
+                                <input 
+                                    className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all" 
+                                    value={editForm.Title} 
+                                    onChange={e => setEditForm({...editForm, Title: e.target.value})} 
+                                    required 
+                                />
+                            </div>
+
+                            {/* 2. AÇIKLAMA */}
+                            <div>
+                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
+                                    Kurs Açıklaması
+                                </label>
+                                <textarea 
+                                    rows="3"
+                                    className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all" 
+                                    value={editForm.Description} 
+                                    onChange={e => setEditForm({...editForm, Description: e.target.value})} 
+                                    required 
+                                />
+                            </div>
+
+                            {/* 3. FİYAT */}
+                            <div>
+                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
+                                    Fiyat (TL)
+                                </label>
+                                <input 
+                                    type="number" 
+                                    className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all" 
+                                    value={editForm.Price} 
+                                    onChange={e => setEditForm({...editForm, Price: e.target.value})} 
+                                    required 
+                                />
+                            </div>
+
+                            {/* BUTONLAR */}
+                            <div className="flex gap-3 pt-4 border-t mt-4">
+                                <button 
+                                    type="button" 
+                                    onClick={() => setIsEditModalOpen(false)} 
+                                    className="flex-1 bg-slate-100 text-slate-600 py-3 rounded-lg font-bold hover:bg-slate-200 transition-colors"
+                                >
+                                    İPTAL
+                                </button>
+                                <button 
+                                    type="submit" 
+                                    className="flex-1 bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition-colors shadow-md shadow-blue-200"
+                                >
+                                    DEĞİŞİKLİKLERİ KAYDET
+                                </button>
                             </div>
                         </form>
                     </div>

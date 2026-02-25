@@ -25,21 +25,18 @@ export default function CourseManagement() {
 
         const formData = new FormData();
         formData.append('Title', videoForm.Title);
-        formData.append('Duration', 0);
+        formData.append('Duration', 0); // DB patlamasın diye eski haliyle (0) kalıyor
         formData.append('video', videoForm.file);
 
         setUploading(true);
         try {
             await uploadVideo(courseId, formData, (p) => setProgress(p));
             
-            // 1. React formunu sıfırla
             setVideoForm({ Title: '', file: null }); 
-            
-            // HTML input'unun hafızasını zorla temizle (Aynı dosyayı tekrar yükleyebilmek için)
             const fileInput = document.getElementById('vidInput');
             if (fileInput) fileInput.value = '';
             
-            loadData(); // Listeyi güncelle
+            loadData(); 
         } catch (err) { alert("Video yüklenirken hata oluştu."); }
         finally { setUploading(false); setProgress(0); }
     };
@@ -48,7 +45,6 @@ export default function CourseManagement() {
         try {
             await publishCourse(courseId);
             alert("Kurs başarıyla yayınlandı!");
-            // Kurs yayınlandıktan sonra ana sayfama yönlendiriliyorum.
             navigate('/teacher'); 
         } catch (err) { alert("Yayınlama başarısız."); }
     };
@@ -70,14 +66,24 @@ export default function CourseManagement() {
             </header>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Sol Panel: Video Yükleme */}
                 <div className="lg:col-span-1">
                     <section className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                         <h3 className="font-bold text-slate-800 mb-4">Tekli Video Yükleme</h3>
                         <form onSubmit={handleUpload} className="space-y-4">
-                            <input className="w-full p-3 border rounded-lg focus:outline-blue-500" placeholder="Video Başlığı" value={videoForm.Title} onChange={e => setVideoForm({...videoForm, Title: e.target.value})} required />
                             
-                            {/* DOSYA SEÇİCİ ALANI */}
+                            <div>
+                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
+                                    VİDEO BAŞLIĞI
+                                </label>
+                                <input 
+                                    className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all" 
+                                    placeholder="Örn: 1. Bölüm - Giriş" 
+                                    value={videoForm.Title} 
+                                    onChange={e => setVideoForm({...videoForm, Title: e.target.value})} 
+                                    required 
+                                />
+                            </div>
+                            
                             <div className="relative">
                                 <input 
                                     id="vidInput" 
@@ -111,7 +117,6 @@ export default function CourseManagement() {
                     </section>
                 </div>
 
-                {/* Sağ Panel: Yüklenen Videolar */}
                 <div className="lg:col-span-2">
                     <section className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm min-h-[300px]">
                         <h3 className="font-bold text-slate-800 mb-4">Yüklediğim Videolar ({data.videos?.length || 0})</h3>
@@ -119,35 +124,34 @@ export default function CourseManagement() {
                             <div className="space-y-3">
                                 {data.videos?.map((vid, idx) => (
                                     <div key={vid._id} className="flex justify-between items-center p-3 bg-slate-50 border rounded-lg hover:bg-slate-100 transition-colors">
-                                        <span className="font-semibold text-slate-700 text-sm">{idx + 1}. {vid.Title}</span>
+                                        <div className="flex flex-col">
+                                            {/* SÜRE GÖSTERİMİ KALDIRILDI, SADECE BAŞLIK KALDI */}
+                                            <span className="font-semibold text-slate-700 text-sm">{idx + 1}. {vid.Title}</span>
+                                        </div>
 
                                         <div className="flex gap-2">
-                                            {/* 1. İZLE BUTONU (Mevcut) */}
                                             <a 
                                                 href={`http://localhost/api/courses/videos/${vid._id}/watch?token=${localStorage.getItem('token')}`} 
                                                 target="_blank" 
                                                 rel="noopener noreferrer" 
-                                                className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded text-xs font-bold hover:bg-indigo-200 transition-colors"
+                                                className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded text-xs font-bold hover:bg-indigo-200 transition-colors flex items-center"
                                             >
                                                 İZLE
                                             </a>
                                             
-                                            {/* 2. YENİ İNDİR BUTONU */}
                                             <a 
                                                 href={`http://localhost/api/courses/videos/${vid._id}/download?token=${localStorage.getItem('token')}`} 
                                                 target="_blank" 
                                                 rel="noopener noreferrer" 
-                                                className="bg-green-100 text-green-700 px-3 py-1 rounded text-xs font-bold hover:bg-green-200 transition-colors"
+                                                className="bg-green-100 text-green-700 px-3 py-1 rounded text-xs font-bold hover:bg-green-200 transition-colors flex items-center"
                                             >
                                                 📥 İNDİR
                                             </a>
 
-                                            {/* 3. SİL BUTONU s */}
-                                            <button onClick={async () => { if(window.confirm('Video silinsin mi?')) { await deleteVideo(courseId, vid._id); loadData(); } }} className="bg-red-100 text-red-600 px-3 py-1 rounded text-xs font-bold hover:bg-red-200 transition-colors">
+                                            <button onClick={async () => { if(window.confirm('Video silinsin mi?')) { await deleteVideo(courseId, vid._id); loadData(); } }} className="bg-red-100 text-red-600 px-3 py-1 rounded text-xs font-bold hover:bg-red-200 transition-colors flex items-center">
                                                 SİL
                                             </button>
                                         </div>
-
                                     </div>
                                 ))}
                             </div>

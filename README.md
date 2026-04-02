@@ -1,6 +1,6 @@
-# AkınRobotics EduPlatform - Çalıştırma Rehberi
+# EduPlatform - Çalıştırma Rehberi
 
-EduPlatform; .NET 8 ve Node.js tabanlı mikroservislerin React frontend ile haberleştiği, NGINX arkasında çalışan bir eğitim yönetim sistemidir. Sistemi tek bir komutla ayağa kaldırabilirsiniz.
+EduPlatform; .NET 8 ve Node.js tabanlı mikroservislerin React frontend ile haberleştiği, NGINX arkasında çalışan kapsamlı bir eğitim yönetim sistemidir. Tüm mimariyi tek bir komutla ayağa kaldırabilirsiniz.
 
 ## 🛠️ Ön Gereksinimler
 Bilgisayarınızda **Docker Desktop**'ın kurulu ve çalışır durumda olması gerekmektedir.
@@ -43,12 +43,12 @@ npm run test
 ### 📄 Dosya 2: Teknik Mimari Raporu
 
 ```markdown
-# AkınRobotics Eğitim Yönetim Platformu 
+# EduPlatform - Eğitim Yönetim Platformu
 ## Algoritma Açıklamaları ve Teknik Mimari Raporu
 **Geliştirici:** Mehmet Yeşil
 
 ### 1. Mimari Kararlar ve Altyapı
-Mülakat isterlerini incelerken klasik monolitik bir yapı yerine doğrudan **Mikroservis mimarisi** kurmaya karar verdim. Bütün sistemi tek bir `docker-compose.yml` ile ayağa kalkacak şekilde izole ettim.
+Proje gereksinimlerini incelerken klasik monolitik bir yapı yerine doğrudan **Mikroservis mimarisi** kurmaya karar verdim. Bütün sistemi tek bir `docker-compose.yml` ile ayağa kalkacak şekilde izole ettim.
 
 * **NGINX ve Gateway:** Dış dünyaya sadece NGINX'i (Port 80) açtım. NGINX gelen `/api` isteklerini YARP tabanlı Gateway'e (.NET PlatformService), geri kalan trafiği ise React arayüzüne paslıyor.
 * **Veritabanı İzolasyonu:** PostgreSQL ve MongoDB'yi tamamen Docker iç ağına (bridge network) gömdüm. Dışarıdan erişimleri yok, veri kalıcılığını ise Docker Volumes ile sağladım.
@@ -70,7 +70,7 @@ Sistemi tasarlarken iş yüklerine göre teknoloji seçimi yaptım:
   * *İzleme:* Videoları public (herkese açık) klasörlerde tutmak yerine özel bir endpoint üzerinden stream ediyorum. Backend ilk olarak "Bu öğrenci kursu satın almış mı?" kontrolünü yapıyor, yetki varsa stream başlıyor.
   * *Fiziksel Temizlik:* Bir kurs silindiğinde sadece DB kaydını değil, sunucu diskindeki fiziksel `.mp4` dosyasını da uçurarak diskin şişmesini engelliyorum.
 
-### 4. Frontend (İstemci) ve Ekstra İsterler
+### 4. Frontend (İstemci) ve Ekstra Geliştirmeler
 
 * **React & Modern UI:** Arayüzde hızlı build süreleri için Vite, tasarımlar için Tailwind CSS v4 kullandım.
 * **Korumalı Rotalar:** Token kontrolü yapılmadan kullanıcıların öğretmen paneline erişmesini React Router tarafında engelledim.

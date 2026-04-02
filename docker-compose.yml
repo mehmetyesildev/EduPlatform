@@ -39,7 +39,10 @@ services:
   auth-service:
     build:
       context: ./services/AuthService
+    ports:
+      - "5002:8080" # <-- EKLENDİ: NGINX'i atlayıp doğrudan Swagger'a girmek için
     environment:
+      - ASPNETCORE_ENVIRONMENT=Development # <-- EKLENDİ (Swagger için)
       - ConnectionStrings__DefaultConnection=Host=postgres-db;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       - Jwt__Key=${JWT_SECRET}
       - Jwt__Issuer=EduPlatformAuthService
@@ -55,7 +58,10 @@ services:
   course-service:
     build:
       context: ./services/CourseService
+    ports:
+      - "5001:5001" # <-- EKLENDİ: NGINX'i atlayıp doğrudan Swagger'a girmek için
     environment:
+      - NODE_ENV=development # <-- EKLENDİ (Güvenlik kilidini açıp Swagger'ı göstermek için)
       - PORT=5001
       - MONGO_URI=${MONGO_URI} 
       - JWT_SECRET=${JWT_SECRET}
@@ -78,6 +84,8 @@ services:
   platform-service:
     build:
       context: ./services/PlatformService
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development # <-- EKLENDİ (Gateway Swagger'ı için)
     depends_on:
       auth-service:
         condition: service_started

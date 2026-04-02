@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AuthService.Core.DTOs
 {
-    
     // Kullanıcı kayıt işlemi için veri transfer nesnesi.
     public class RegisterDto
     {
@@ -16,10 +15,15 @@ namespace AuthService.Core.DTOs
 
         [Required(ErrorMessage = "Şifre zorunludur.")]
         [StringLength(100, MinimumLength = 6, ErrorMessage = "Şifre en az 6 karakter olmalıdır.")]
+        // Senior Dokunuşu: Şifre sadece uzun değil, güvenli de olmalı.
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,}$", 
+            ErrorMessage = "Şifre en az bir büyük harf, bir küçük harf ve bir rakam içermelidir.")]
         public string Password { get; set; } = string.Empty;
 
-        // Rol doğrulaması Controller/Service katmanında RoleConstants kullanılarak yapılacaktır.
         [Required(ErrorMessage = "Rol seçimi zorunludur.")]
+        // Regex burada kalsın usta; hata mesajını Türkçe verdiğimiz için sorun olmaz.
+        // Bu sayede Postman'dan "admin" yazıp gönderenleri de engellemiş olursun.
+        [RegularExpression("^(Teacher|Student)$", ErrorMessage = "Lütfen geçerli bir rol seçiniz (Teacher veya Student).")]
         public string Role { get; set; } = string.Empty; 
 
         [Required(ErrorMessage = "Ad ve Soyad zorunludur.")]

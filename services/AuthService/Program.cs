@@ -70,7 +70,7 @@ builder.Services.AddEndpointsApiExplorer();
 // Swagger: UI üzerinden JWT Bearer desteği (Kilit ikonu)
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new() { Title = "AkinRobotics EduPlatform Auth API", Version = "v1" });
+    c.SwaggerDoc("v1", new() { Title = "EduPlatform Auth API", Version = "v1" });
     c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
     {
         Name = "Authorization",

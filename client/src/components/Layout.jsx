@@ -9,7 +9,7 @@ export default function Layout() {
         <div className="min-h-screen bg-gray-50 flex flex-col">
             <nav className="bg-white border-b border-gray-200 px-4 sm:px-6 py-4 flex flex-wrap justify-between items-center shadow-sm gap-y-4">
                 <Link to="/" className="text-xl font-extrabold text-blue-600 tracking-tight hover:opacity-80 transition-opacity">
-                    AkınRobotics Edu
+                    Edu Platform
                 </Link>
                 
                 {/* Mobilde tam genişlik alıp alt satıra geçmesi için w-full sm:w-auto eklendi */}
